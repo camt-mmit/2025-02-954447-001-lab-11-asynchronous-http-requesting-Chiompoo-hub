@@ -1,0 +1,61 @@
+<dl class="_data-view">
+  <dt>Name</dt>
+  <dd>
+    {{ data().name }}
+    <i class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle"
+      >open_in_new</i
+    >
+  </dd>
+
+  <dt>Diameter</dt>
+  <dd>{{ data().diameter }} km</dd>
+  <dt>Rotation Period</dt>
+  <dd>{{ data().rotation_period }} hr</dd>
+  <dt>Orbital Period</dt>
+  <dd>{{ data().orbital_period }} days</dd>
+  <dt>Gravity</dt>
+  <dd>{{ data().gravity }}</dd>
+  <dt>Population</dt>
+  <dd>{{ data().population }}</dd>
+  <dt>Climate</dt>
+  <dd>{{ data().climate }}</dd>
+  <dt>Terrain</dt>
+  <dd>{{ data().terrain }}</dd>
+  <dt>Surface Water</dt>
+  <dd>{{ data().surface_water }}%</dd>
+
+  <dt>Residents</dt>
+  <dd>
+    <ul class="_data-list">
+      @for (resident of data().residents; track resident.url) {
+        <li>
+          <a [routerLink]="['/star-wars/people', extractId(resident.url)]">
+            {{ resident.name }}
+          </a>
+        </li>
+      } @empty {
+        <li>-</li>
+      }
+    </ul>
+  </dd>
+
+  <dt>Films</dt>
+  <dd>
+    <ul class="_data-list">
+      @for (film of data().films; track film.url) {
+        <li>
+          <a [routerLink]="['/star-wars/films', extractId(film.url)]">
+            {{ film.title }}
+          </a>
+        </li>
+      } @empty {
+        <li>-</li>
+      }
+    </ul>
+  </dd>
+
+  <dt>Created</dt>
+  <dd>{{ data().created | date }}</dd>
+  <dt>Edited</dt>
+  <dd>{{ data().edited | date }}</dd>
+</dl>

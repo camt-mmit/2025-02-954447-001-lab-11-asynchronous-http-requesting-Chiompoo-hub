@@ -1,0 +1,55 @@
+<dl class="_data-view">
+  <dt>Title</dt>
+  <dd>
+    {{ data().title }}
+    <i class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle"
+      >open_in_new</i
+    >
+  </dd>
+
+  <dt>Episode ID</dt>
+  <dd>{{ data().episode_id }}</dd>
+
+  <dt>Opening Crawl</dt>
+  <dd class="_opening-crawl">
+    <pre>{{ data().opening_crawl }}</pre>
+  </dd>
+
+  <dt>Director</dt>
+  <dd>{{ data().director }}</dd>
+  <dt>Producer</dt>
+  <dd>{{ data().producer }}</dd>
+  <dt>Release Date</dt>
+  <dd>{{ data().release_date }}</dd>
+
+  <dt>Characters</dt>
+  <dd>
+    <ul class="_data-list">
+      @for (char of data().characters; track char.url) {
+        <li>
+          <a [routerLink]="['/star-wars/people', char.url | extractId]">
+            {{ char.name }}
+          </a>
+        </li>
+      }
+    </ul>
+  </dd>
+
+  <dt>Planets</dt>
+  <dd>
+    <ul class="_data-list">
+      @for (planet of data().planets; track planet.url) {
+        <li>
+          <a [routerLink]="['/star-wars/planets', planet.url | extractId]">
+            {{ planet.name }}
+          </a>
+        </li>
+      }
+    </ul>
+  </dd>
+
+  <dt>Created</dt>
+  <dd>{{ data().created | date }}</dd>
+  <dt>Edited</dt>
+  <dd>{{ data().edited | date }}</dd>
+</dl>

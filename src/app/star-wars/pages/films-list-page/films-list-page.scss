@@ -1,0 +1,24 @@
+@use '../../scss/page';
+@use '../../scss/message';
+@use '../../scss/status';
+@use '../../scss/data';
+
+:host {
+  // กำหนด layout หลักของหน้าให้รองรับส่วนหัว (Header)
+  @include page.set-host-header();
+}
+
+._search-fieldset {
+  // จัดแถบค้นหาและปุ่ม X ให้อยู่ในบรรทัดเดียวกันและยืดเต็มพื้นที่
+  @include page.set-search-fieldset();
+}
+
+._page-navigation {
+  // จัดวางข้อมูลจำนวนไอเทมและปุ่มลูกศร Pagination ไว้ทางขวามือ
+  @include page.set-navigation();
+}
+
+._error-message {
+  // จัดรูปแบบข้อความแจ้งเตือนเมื่อเกิดข้อผิดพลาด
+  @include message.layout-message();
+}
