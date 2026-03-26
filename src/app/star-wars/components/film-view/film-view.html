@@ -1,35 +1,59 @@
+<app-opening-crawl
+  [episode]="data().episode_id"
+  [title]="data().title"
+  [crawl]="data().opening_crawl"
+  class="_crawl"
+/>
+
+<hr />
 <dl class="_data-view">
   <dt>Title</dt>
   <dd>
-    {{ data().title }}
-    <i class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle"
-      >open_in_new</i
+    <a
+      [href]="data().title | searchUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="app-cmp-link app-cl-external"
+      >{{ data().title }}</a
     >
   </dd>
 
   <dt>Episode ID</dt>
-  <dd>{{ data().episode_id }}</dd>
+  <dd>
+    <span class="app-cl-number">{{ data().episode_id | number }}</span>
+  </dd>
 
   <dt>Opening Crawl</dt>
-  <dd class="_opening-crawl">
-    <pre>{{ data().opening_crawl }}</pre>
-  </dd>
+  <dd>{{ data().opening_crawl }}</dd>
 
   <dt>Director</dt>
   <dd>{{ data().director }}</dd>
+
   <dt>Producer</dt>
   <dd>{{ data().producer }}</dd>
+
   <dt>Release Date</dt>
-  <dd>{{ data().release_date }}</dd>
+  <dd>{{ data().release_date | date }}</dd>
 
   <dt>Characters</dt>
   <dd>
-    <ul class="_data-list">
-      @for (char of data().characters; track char.url) {
+    <ul>
+      @for (fieldTree of form.characters; track fieldTree) {
+        @let resouce = fieldTree().metadata(characterResourceKey)!;
+
         <li>
-          <a [routerLink]="['/star-wars/people', char.url | extractId]">
-            {{ char.name }}
-          </a>
+          @if (resouce.hasValue()) {
+            <a
+              [routerLink]="['people', resouce.value().url | extractId]"
+              [relativeTo]="moduleRoute()"
+              class="app-cmp-link"
+              >{{ resouce.value().name }}</a
+            >
+          } @else if (resouce.error(); as error) {
+            <span class="_status-warning">{{ error.message }}</span>
+          } @else if (resouce.isLoading()) {
+            <span class="_status-loading">Loading</span>
+          }
         </li>
       }
     </ul>
@@ -37,12 +61,23 @@
 
   <dt>Planets</dt>
   <dd>
-    <ul class="_data-list">
-      @for (planet of data().planets; track planet.url) {
+    <ul>
+      @for (fieldTree of form.planets; track fieldTree) {
+        @let resouce = fieldTree().metadata(planetResourceKey)!;
+
         <li>
-          <a [routerLink]="['/star-wars/planets', planet.url | extractId]">
-            {{ planet.name }}
-          </a>
+          @if (resouce.hasValue()) {
+            <a
+              [routerLink]="['planets', resouce.value().url | extractId]"
+              [relativeTo]="moduleRoute()"
+              class="app-cmp-link"
+              >{{ resouce.value().name }}</a
+            >
+          } @else if (resouce.error(); as error) {
+            <span class="_status-warning">{{ error.message }}</span>
+          } @else if (resouce.isLoading()) {
+            <span class="_status-loading">Loading</span>
+          }
         </li>
       }
     </ul>
@@ -50,6 +85,8 @@
 
   <dt>Created</dt>
   <dd>{{ data().created | date }}</dd>
+
   <dt>Edited</dt>
   <dd>{{ data().edited | date }}</dd>
 </dl>
+<hr />

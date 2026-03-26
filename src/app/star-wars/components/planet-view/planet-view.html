@@ -1,61 +1,120 @@
+<hr />
 <dl class="_data-view">
   <dt>Name</dt>
   <dd>
-    {{ data().name }}
-    <i class="material-symbols-outlined" style="font-size: 16px; vertical-align: middle"
-      >open_in_new</i
+    <a
+      [href]="data().name | searchUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="app-cmp-link app-cl-external"
+      >{{ data().name }}</a
     >
   </dd>
 
   <dt>Diameter</dt>
-  <dd>{{ data().diameter }} km</dd>
+  <dd>
+    @if (data().diameter | isNumber) {
+      <span class="app-cl-number _number-data">{{ data().diameter | number }}</span> km
+    } @else {
+      {{ data().diameter }}
+    }
+  </dd>
+
   <dt>Rotation Period</dt>
-  <dd>{{ data().rotation_period }} hr</dd>
+  <dd>
+    @if (data().rotation_period | isNumber) {
+      <span class="app-cl-number _number-data">{{ data().rotation_period | number }}</span> hr
+    } @else {
+      {{ data().orbital_period }}
+    }
+  </dd>
+
   <dt>Orbital Period</dt>
-  <dd>{{ data().orbital_period }} days</dd>
+  <dd>
+    @if (data().orbital_period | isNumber) {
+      <span class="app-cl-number _number-data">{{ data().orbital_period | number }}</span> days
+    } @else {
+      {{ data().orbital_period }}
+    }
+  </dd>
+
   <dt>Gravity</dt>
   <dd>{{ data().gravity }}</dd>
+
   <dt>Population</dt>
-  <dd>{{ data().population }}</dd>
+  <dd>
+    @if (data().population | isNumber) {
+      <span class="app-cl-number _number-data">{{ data().population | number }}</span>
+    } @else {
+      {{ data().population }}
+    }
+  </dd>
+
   <dt>Climate</dt>
   <dd>{{ data().climate }}</dd>
+
   <dt>Terrain</dt>
   <dd>{{ data().terrain }}</dd>
+
   <dt>Surface Water</dt>
-  <dd>{{ data().surface_water }}%</dd>
+  <dd>
+    @if (data().surface_water | isNumber) {
+      <span class="app-cl-number _number-data">{{ data().surface_water | number }}</span> %
+    } @else {
+      {{ data().surface_water }}
+    }
+  </dd>
 
   <dt>Residents</dt>
   <dd>
-    <ul class="_data-list">
-      @for (resident of data().residents; track resident.url) {
+    <ul>
+      @for (fieldTree of form.residents; track fieldTree) {
+        @let resouce = fieldTree().metadata(residentResourceKey)!;
         <li>
-          <a [routerLink]="['/star-wars/people', extractId(resident.url)]">
-            {{ resident.name }}
-          </a>
+          @if (resouce.hasValue()) {
+            <a
+              [routerLink]="['people', resouce.value().url | extractId]"
+              [relativeTo]="moduleRoute()"
+              class="app-cmp-link"
+              >{{ resouce.value().name }}</a
+            >
+          } @else if (resouce.error(); as error) {
+            <span class="_status-warning">{{ error.message }}</span>
+          } @else if (resouce.isLoading()) {
+            <span class="_status-loading">Loading</span>
+          }
         </li>
-      } @empty {
-        <li>-</li>
       }
     </ul>
   </dd>
 
   <dt>Films</dt>
   <dd>
-    <ul class="_data-list">
-      @for (film of data().films; track film.url) {
+    <ul>
+      @for (fieldTree of form.films; track fieldTree) {
+        @let resource = fieldTree().metadata(filmResourceKey)!;
         <li>
-          <a [routerLink]="['/star-wars/films', extractId(film.url)]">
-            {{ film.title }}
-          </a>
+          @if (resource.hasValue()) {
+            <a
+              [routerLink]="['films', resource.value().url | extractId]"
+              [relativeTo]="moduleRoute()"
+              class="app-cmp-link"
+              >{{ resource.value().title }}</a
+            >
+          } @else if (resource.error(); as error) {
+            <span class="_status-warning">{{ error.message }}</span>
+          } @else if (resource.isLoading()) {
+            <span class="_status-loading">Loading</span>
+          }
         </li>
-      } @empty {
-        <li>-</li>
       }
     </ul>
   </dd>
 
   <dt>Created</dt>
   <dd>{{ data().created | date }}</dd>
+
   <dt>Edited</dt>
   <dd>{{ data().edited | date }}</dd>
 </dl>
+<hr />

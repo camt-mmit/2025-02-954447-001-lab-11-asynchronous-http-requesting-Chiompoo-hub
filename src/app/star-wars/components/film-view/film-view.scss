@@ -1,24 +1,5 @@
-@use '../../scss/data';
+@use '../../scss/view-component';
 
-._data-view {
-  @include data.layout-data-view(); // จัดการ layout dt และ dd
-}
-
-._data-list {
-  @include data.layout-data-list(); // ลบจุด Bullet ของรายการตัวละครและดาว
-
-  li {
-    padding: 2px 8px;
-    border-radius: 4px;
-
-    &:hover {
-      background-color: #808080; // เปลี่ยนเป็นสีเทาเมื่อเมาส์ชี้
-      color: white;
-    }
-  }
-}
-
-._opening-crawl pre {
-  white-space: pre-wrap;
-  font-family: inherit;
+._crawl {
+  height: 320px;
 }

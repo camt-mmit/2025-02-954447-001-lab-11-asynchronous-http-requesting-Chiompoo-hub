@@ -9,13 +9,11 @@ import {
 } from '@angular/core';
 import { FormField, disabled, form, submit } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { FilmsList } from '../../components/films-list/films-list'; // Import คอมโพเนนต์ลูก
-import { filmsListResource, purnEmptyProperties } from '../../helpers';
+import { FilmsList } from '../../components/films-list/films-list';
+import { ResultsListParams, filmsListResource, purnEmptyProperties } from '../../helpers';
 
 @Component({
   selector: 'app-films-list-page',
-  standalone: true,
-  // ต้องใส่รายการเหล่านี้ใน imports เพื่อให้ HTML รู้จักคอมโพเนนต์และ Pipe ต่างๆ
   imports: [FilmsList, FormField, RouterLink, DecimalPipe],
   templateUrl: './films-list-page.html',
   styleUrl: './films-list-page.scss',
@@ -25,20 +23,16 @@ export class FilmsListPage {
   readonly search = input<string>();
   readonly page = input<string>();
 
-  private readonly router = inject(Router);
-
-  protected readonly params = computed(() => ({
+  private readonly params = computed<Required<ResultsListParams>>(() => ({
     search: this.search() ?? '',
     page: this.page() ?? '',
   }));
 
-  // นิยาม resource เพื่อแก้ขีดแดงที่ resource.hasValue()
   protected readonly resource = filmsListResource(() =>
     purnEmptyProperties(this.params()),
   ).asReadonly();
 
-  // นิยามตัวแปรสำหรับ Pagination
-  protected readonly currentPage = computed(() => +(this.params().page || '1'));
+  protected readonly currentPage = computed(() => +(this.params().page ? this.params().page : '1'));
 
   protected readonly previousPage = computed(() =>
     this.resource.hasValue() && this.resource.value().previous
@@ -52,13 +46,14 @@ export class FilmsListPage {
       : null,
   );
 
-  // นิยาม form เพื่อแก้ขีดแดงที่ form.disabled() และ form.search
   protected readonly form = form(
-    linkedSignal(() => ({ search: this.params().search })),
+    linkedSignal(() => ({ search: this.params().search }) as const),
     (path) => {
       disabled(path, () => this.resource.isLoading());
     },
   );
+
+  private readonly router = inject(Router);
 
   protected onSearch(): void {
     submit(

@@ -5,7 +5,6 @@ import { Film } from '../../types';
 
 @Component({
   selector: 'app-films-list',
-  standalone: true,
   imports: [RouterLink, ExtractIdPipe],
   templateUrl: './films-list.html',
   styleUrl: './films-list.scss',

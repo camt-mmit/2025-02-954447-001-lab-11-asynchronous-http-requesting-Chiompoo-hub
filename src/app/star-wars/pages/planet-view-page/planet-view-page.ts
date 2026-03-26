@@ -1,11 +1,11 @@
-import { Location } from '@angular/common'; // สำหรับกดย้อนกลับ
+import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { PlanetView } from '../../components/planet-view/planet-view'; // นำเข้า Component แสดงผล
-import { planetFetchedResource } from '../../helpers/resources'; // นำเข้าตัวดึงข้อมูล
+import { PlanetView } from '../../components/planet-view/planet-view';
+import { planetResource } from '../../helpers';
+import { MOUDLE_ROUTE } from '../../tokens';
 
 @Component({
   selector: 'app-planet-view-page',
-  standalone: true,
   imports: [PlanetView],
   templateUrl: './planet-view-page.html',
   styleUrl: './planet-view-page.scss',
@@ -14,11 +14,12 @@ import { planetFetchedResource } from '../../helpers/resources'; // นำเข
 export class PlanetViewPage {
   readonly id = input.required<string>();
 
-  protected readonly resource = planetFetchedResource(() => this.id()).asReadonly();
+  protected moduleRoute = inject(MOUDLE_ROUTE);
+
+  protected readonly resource = planetResource(this.id).asReadonly();
 
   private readonly location = inject(Location);
 
-  // *** จุดสำคัญ: ต้องประกาศฟังก์ชันนี้เพื่อให้บรรทัด 13 ใน HTML ไม่แดง ***
   protected goBack(): void {
     this.location.back();
   }

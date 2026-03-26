@@ -20,7 +20,7 @@
 </header>
 
 @if (resource.hasValue()) {
-  <app-planet-view [data]="$any(resource.value())" />
+  <app-planet-view [data]="resource.value()" [moduleRoute]="moduleRoute" />
 } @else if (resource.error(); as error) {
-  <p class="_error-message">{{ $any(error).message }}</p>
+  <p class="_error-message">{{ error.message }}</p>
 }

@@ -5,7 +5,6 @@ import { Planet } from '../../types';
 
 @Component({
   selector: 'app-planets-list',
-  standalone: true,
   imports: [RouterLink, ExtractIdPipe],
   templateUrl: './planets-list.html',
   styleUrl: './planets-list.scss',

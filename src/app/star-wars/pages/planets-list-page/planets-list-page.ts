@@ -1,4 +1,3 @@
-// ไฟล์: src/app/star-wars/pages/planets-list-page/planets-list-page.ts
 import { DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -11,11 +10,10 @@ import {
 import { FormField, disabled, form, submit } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { PlanetsList } from '../../components/planets-list/planets-list';
-import { planetsListResource, purnEmptyProperties } from '../../helpers';
+import { ResultsListParams, planetsListResource, purnEmptyProperties } from '../../helpers';
 
 @Component({
   selector: 'app-planets-list-page',
-  standalone: true,
   imports: [PlanetsList, FormField, RouterLink, DecimalPipe],
   templateUrl: './planets-list-page.html',
   styleUrl: './planets-list-page.scss',
@@ -25,7 +23,7 @@ export class PlanetsListPage {
   readonly search = input<string>();
   readonly page = input<string>();
 
-  protected readonly params = computed(() => ({
+  private readonly params = computed<Required<ResultsListParams>>(() => ({
     search: this.search() ?? '',
     page: this.page() ?? '',
   }));
@@ -34,7 +32,7 @@ export class PlanetsListPage {
     purnEmptyProperties(this.params()),
   ).asReadonly();
 
-  protected readonly currentPage = computed(() => +(this.params().page || '1'));
+  protected readonly currentPage = computed(() => +(this.params().page ? this.params().page : '1'));
 
   protected readonly previousPage = computed(() =>
     this.resource.hasValue() && this.resource.value().previous
@@ -49,7 +47,7 @@ export class PlanetsListPage {
   );
 
   protected readonly form = form(
-    linkedSignal(() => ({ search: this.params().search })),
+    linkedSignal(() => ({ search: this.params().search }) as const),
     (path) => {
       disabled(path, () => this.resource.isLoading());
     },

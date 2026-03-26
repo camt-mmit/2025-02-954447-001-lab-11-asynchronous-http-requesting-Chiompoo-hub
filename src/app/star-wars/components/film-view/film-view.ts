@@ -1,25 +1,89 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { httpResource } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Resource,
+  effect,
+  input,
+  linkedSignal,
+} from '@angular/core';
+import {
+  FieldContext,
+  applyEach,
+  createManagedMetadataKey,
+  form,
+  metadata,
+} from '@angular/forms/signals';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ExtractIdPipe } from '../../pipes/extract-id-pipe';
-import { Film } from '../../types'; // import Film เข้ามาเพื่อใช้อ้างอิง
-
-// 1. สร้าง Interface ใหม่สำหรับข้อมูลที่ "Fetch มาแล้ว" (มีชื่อคน/ดาว แทน URL)
-export interface FilmFetched extends Omit<Film, 'characters' | 'planets'> {
-  characters: { name: string; url: string }[];
-  planets: { name: string; url: string }[];
-}
+import { SearchUrlPipe } from '../../pipes/search-url-pipe';
+import { Film, Person, Planet } from '../../types';
+import { OpeningCrawl } from '../opening-crawl/opening-crawl';
 
 @Component({
   selector: 'app-film-view',
-  standalone: true,
-  // ตรวจสอบ imports ให้ครบตามนี้
-  imports: [DatePipe, RouterLink, ExtractIdPipe],
+  imports: [RouterLink, DatePipe, DecimalPipe, ExtractIdPipe, OpeningCrawl, SearchUrlPipe],
   templateUrl: './film-view.html',
   styleUrl: './film-view.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilmView {
-  // 2. ใช้ FilmFetched แทน any ขีดแดงจะหายไปทันที!
-  readonly data = input.required<FilmFetched>();
+  readonly data = input.required<Film>();
+  readonly moduleRoute = input.required<ActivatedRoute>();
+
+  protected readonly characterResourceKey = createManagedMetadataKey<
+    Resource<Person | undefined>,
+    FieldContext<string>
+  >((ctx) => {
+    const resource = httpResource<Person>(() => ctx()!.value());
+
+    const guardEffectRef = effect((onCleanup) => {
+      ctx()!.fieldTree();
+
+      onCleanup(() => {
+        guardEffectRef.destroy();
+        resource.destroy();
+      });
+    });
+
+    return resource.asReadonly();
+  });
+
+  protected readonly planetResourceKey = createManagedMetadataKey<
+    Resource<Planet | undefined>,
+    FieldContext<string>
+  >((ctx) => {
+    const resource = httpResource<Planet>(() => ctx()!.value());
+
+    const guardEffectRef = effect((onCleanup) => {
+      ctx()!.fieldTree();
+
+      onCleanup(() => {
+        guardEffectRef.destroy();
+        resource.destroy();
+      });
+    });
+
+    return resource.asReadonly();
+  });
+
+  protected readonly form = form(
+    linkedSignal(
+      () =>
+        ({
+          characters: this.data().characters,
+          planets: this.data().planets,
+        }) as const,
+    ),
+    (path) => {
+      applyEach(path.characters, (eachPath) => {
+        metadata(eachPath, this.characterResourceKey, (ctx) => ctx);
+      });
+
+      applyEach(path.planets, (eachPath) => {
+        metadata(eachPath, this.planetResourceKey, (ctx) => ctx);
+      });
+    },
+  );
 }
